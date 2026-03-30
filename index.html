@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Nōte</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,8 @@
   --glow:     rgba(167,139,250,0.18);
 }
 html, body { height: 100%; overflow: hidden; }
-html { background: #0d0d12; }
+html { background: #0d0d12; height: 100dvh; }
+body { height: 100dvh; }
 body {
   font-family: "Inter", sans-serif;
   background: #0d0d12;
@@ -37,7 +38,9 @@ body {
 * { -webkit-tap-highlight-color: rgba(167,139,250,0.15); }
 
 .phone {
-  max-width: 400px; margin: 0 auto; height: 100vh;
+  max-width: 400px; margin: 0 auto;
+  height: 100vh;    /* fallback for old browsers */
+  height: 100dvh;   /* dynamic viewport height: excludes mobile browser chrome */
   display: flex; flex-direction: column;
   overflow: hidden;
   background: #0d0d12;
@@ -415,6 +418,18 @@ function makeFanScene(count, src, cardW, cardH, sceneW, zoneH) {
   }
   return scene;
 }
+
+/* Fix mobile viewport height: window.innerHeight gives actual usable height,
+   overriding any CSS 100vh/100dvh discrepancy on older mobile browsers */
+(function() {
+  var phone = document.querySelector('.phone');
+  function fixHeight() {
+    if (phone) phone.style.height = window.innerHeight + 'px';
+  }
+  window.addEventListener('resize', fixHeight);
+  window.addEventListener('orientationchange', function() { setTimeout(fixHeight, 200); });
+  fixHeight();
+})();
 
 function render() {
   var amount = parseInt(document.getElementById("amt").value) || 0;
